@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>KenalAku Versi 2</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src blob: data:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="huruf.css?v=a079de22">
+<link rel="stylesheet" href="gaya.css?v=a079de22"></head><body>
+
+<main id="awal" class="layar">
+  <header class="sampul"><p class="merek">KenalAku <b>Versi 2</b></p><div id="besarJari"></div></header>
+  <div class="lembar"><h1>Lihat pola jarimu, temukan karaktermu</h1>
+    <p>Potret jari, jawab 12 pertanyaan bergambar, hasilnya langsung keluar.</p>
+    <h2 id="judul-usia">Untuk siapa?</h2><div id="usia" class="usia" role="group" aria-labelledby="judul-usia"></div>
+    <button id="lanjutkan" class="b" hidden>Lanjutkan yang tadi</button>
+    <details><summary>Tentang tes ini</summary>
+      <p>Karakter dihitung dari jawaban kuis. Foto jari hanya menunjukkan pola garisnya, dan tidak ikut menentukan karakter. Gunanya untuk mengenal diri, bukan diagnosis psikologis dan bukan penentu masa depan. Pertanyaannya masih pratinjau dan belum diuji ke banyak orang.</p>
+      <button id="buka-semua" class="b3">Untuk peninjau: lihat 9 karakter</button></details></div>
+</main>
+
+<main id="izin" class="layar" hidden>
+  <header class="sampul pendek"><button id="izinMundur" class="bulat" aria-label="Kembali">←</button><div id="tigaPola"></div></header>
+  <div class="lembar"><h1 id="judulIzin"></h1>
+    <ol class="cara"><li>Kilat dan zoom 3x menyala sendiri.</li><li>Isi oval dengan ujung jari, kuku menjauh dari kamera, ujungnya ke atas.</li><li>Foto terambil saat garisnya tajam.</li></ol>
+    <p class="kecil">Kamera di halaman ini jalan di browser HP, misalnya Chrome. Kalau tidak terbuka, pilih foto dari galeri.</p>
+    <label class="cek"><input type="checkbox" id="setuju"><span id="kataSetuju"></span></label>
+    <p class="awas" id="salah" role="alert"></p>
+    <button class="b" id="mulaiFoto">Mulai foto</button><button class="b2" id="lewati">Lewati, langsung kuis</button>
+    <div class="contoh"><label class="cek"><input type="checkbox" id="riset" disabled><span id="kataRiset"></span></label><p class="kecil">Contoh, belum aktif. Saat ini foto dan jawaban tidak dikirim ke mana pun. Foto dibuang dari HP ini setelah sehari.</p></div></div>
+</main>
+
+<main id="daftar" class="layar" hidden><div class="isi"><h1 id="judulDaftar"></h1><p id="ketDaftar"></p><div id="tangan"></div>
+  <button class="b" id="teruskan">Lanjut foto</button><button class="b2" id="keKuis"></button></div></main>
+
+<main id="kamera" class="layar gelap" hidden>
+  <div class="atas"><button class="b3" data-ke="daftar">Semua jari</button><h1 id="namaJari"></h1></div>
+  <div class="bingkai" id="bingkai"><video id="video" playsinline muted autoplay></video>
+    <svg viewBox="0 0 360 480" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H360V480H0ZM180 58A130 182 0 1 0 180 422A130 182 0 1 0 180 58Z"/><ellipse id="cincin0" cx="180" cy="240" rx="130" ry="182"/><ellipse id="cincin" cx="180" cy="240" rx="130" ry="182" pathLength="100"/></svg></div>
+  <p id="arahan" role="status">Membuka kamera…</p><p class="kecil" id="alat"></p>
+  <div class="tombol"><button class="t" id="kilat" aria-pressed="true">Kilat</button><button class="rana" id="rana" aria-label="Ambil foto sekarang"></button><button class="t" id="zoom">Zoom 3x</button></div>
+  <label class="b2 pilih"><span>Pilih dari galeri</span><input type="file" accept="image/*" id="galeri1"></label>
+</main>
+
+<main id="tanpaKamera" class="layar" hidden><div class="isi"><h1 id="namaJari2"></h1><p class="awas" id="sebab"></p>
+  <p>Pakai kamera HP biasa: nyalakan kilat, atur zoom 3x, isi layar dengan ujung jari, ketuk sampai tajam, lalu foto.</p>
+  <label class="b pilih"><span>Buka kamera HP</span><input type="file" accept="image/*" capture="environment" id="kameraHp"></label>
+  <label class="b2 pilih"><span>Pilih dari galeri</span><input type="file" accept="image/*" id="galeri2"></label>
+  <button class="b2" id="cobaLagi">Coba kamera halaman ini lagi</button><button class="b3" data-ke="daftar">Semua jari</button></div></main>
+
+<main id="paskan" class="layar" hidden><div class="isi"><h1>Paskan jari di oval</h1><p>Geser fotonya, lalu atur besarnya. Ujung jari menghadap ke atas.</p>
+  <canvas id="kanvas" width="360" height="480"></canvas>
+  <label class="f">Besar <input type="range" id="besar" min="1" max="8" step="0.05" value="1"></label><p id="nilaiPas" role="status"></p>
+  <button class="b" id="pakaiPas">Pakai posisi ini</button><div class="dua"><button class="b2" id="putar">Putar</button><button class="b2" id="batalPas">Batal</button></div></div></main>
+
+<main id="lihat" class="layar" hidden><div class="isi"><p id="lihatJari" class="tebal"></p><img id="cuplik" alt="Foto ujung jari yang baru diambil">
+  <h1 id="judulLihat"></h1><p id="ketLihat"></p><div id="pilihPola"></div>
+  <button class="b" id="utama"></button><button class="b2" id="kedua">Foto ulang</button><button class="b3" id="bukanIni">Tidak mirip? Pilih sendiri</button></div></main>
+
+<main id="kuis" class="layar" hidden>
+  <header id="adegan"><div class="kemudi"><button id="mundur" class="bulat" aria-label="Pertanyaan sebelumnya">←</button><div id="maju" role="progressbar" aria-label="Kemajuan kuis" aria-valuemin="0" aria-valuemax="12"></div><span id="ke"></span></div><div id="lukis"></div></header>
+  <div class="lembar"><h1 id="tanya" tabindex="-1"></h1><div id="pilihan"></div><p id="petunjuk" class="kecil">Pilih yang paling sering terjadi. Tidak ada jawaban benar atau salah.</p></div>
+</main>
+
+<main id="hasil" class="layar" hidden>
+  <header id="kepala"><p id="untuk"></p><div id="potret"></div><h1 id="nama" tabindex="-1"></h1><p id="slogan"></p></header>
+  <div class="lembar">
+    <p id="inti" class="besar"></p>
+    <section><h2>Kekuatan</h2><ul id="kuat" class="cip"></ul></section>
+    <section id="kotak-skor"><h2>Sisi yang paling muncul</h2><div id="skor"></div><p id="catatan" class="kecil"></p></section>
+    <section id="kartuPola"><h2>Pola jari</h2><div id="polaIsi"></div><div id="umum"></div>
+      <p class="kecil" id="ketUmum">Angka umum adalah perkiraan kasar dari materi forensik WebPath, bukan data Indonesia.</p>
+      <p class="tebal">Karakter di atas berasal dari jawaban kuis. Pola jari ditampilkan apa adanya dan tidak menentukan karakter.</p></section>
+    <section id="bagi"><a id="wa" class="b" target="_blank" rel="noopener">Bagikan ke WhatsApp</a><button id="salin" class="b2">Salin ringkasan</button><p id="kabar" role="status"></p></section>
+    <section id="kunci" class="kotak"><h2>Laporan lengkap</h2><p>Yang perlu dijaga, cara belajar, bidang yang cocok, dan satu langkah kecil.</p><button id="buka" class="b">Buka contoh laporan</button><p class="kecil">Pratinjau: nanti bagian ini berbayar, sekarang bisa dibuka tanpa bayar.</p></section>
+    <div id="lengkap" hidden>
+      <section><h2 id="j-jaga" tabindex="-1">Yang perlu dijaga</h2><ul id="jaga"></ul></section>
+      <section><h2>Cara belajar yang pas</h2><p id="belajar"></p></section>
+      <section><h2 id="j-bidang"></h2><p id="bidang"></p></section>
+      <section class="kotak"><h2>Langkah kecil minggu ini</h2><p id="langkah"></p></section>
+      <section><h2>Ingin membahas lebih dalam?</h2><button id="konsul" class="b2">Konsultasi dengan ahli</button><p id="kabar2" role="status"></p></section></div>
+    <p id="ingat" class="kecil"></p><button id="ulang" class="b3"></button></div>
+</main>
+
+<main id="semua" class="layar" hidden><div class="isi"><button id="pulang" class="b3">Kembali</button><h1>9 karakter KenalAku</h1><p>Pilih usia, lalu ketuk karakter untuk membaca laporannya.</p>
+  <div id="usia2" class="usia" role="group" aria-label="Usia"></div><div id="katalog"></div></div></main>
+<p id="pesan" role="status" hidden></p>
+<script src="soal.js?v=a079de22"></script><script src="karakter.js?v=a079de22"></script><script src="gambar.js?v=a079de22"></script><script src="inti.js?v=a079de22"></script><script src="foto-inti.js?v=a079de22"></script><script src="pola.js?v=a079de22"></script><script src="foto.js?v=a079de22"></script><script src="app.js?v=a079de22"></script>
+</body></html>
