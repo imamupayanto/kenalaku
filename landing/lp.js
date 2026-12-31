@@ -92,14 +92,16 @@ const $=i=>document.getElementById(i),semua=(q,a=document)=>[...a.querySelectorA
 // ---- tombol WhatsApp: satu nomor di atur.js ----
 if(NOMOR_WA)for(const a of semua("[data-wa],[data-kontak]")){a.hidden=false;
  if("wa"in a.dataset){a.href=`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(PESAN_WA)}`;a.target="_blank";a.rel="noopener"}}
+// di pratinjau, tombol tes membuka tab baru; di situsnya sendiri tetap di tab yang sama
+if(location.hostname!=="kenalaku.web.id")for(const a of semua("[data-tes]")){a.target="_blank";a.rel="noopener"}
 // tombol di atas baru muncul setelah tombol pembuka lewat, supaya tidak ada dua tombol sekaligus
-if("IntersectionObserver"in window){const lihat=new IntersectionObserver(([e])=>$("atas").classList.toggle("lewat",!e.isIntersecting&&e.boundingClientRect.top<0));lihat.observe(NOMOR_WA?$("wa1"):document.querySelector("#awal h1"))}else $("atas").classList.add("lewat");
+if("IntersectionObserver"in window){const lihat=new IntersectionObserver(([e])=>$("atas").classList.toggle("lewat",!e.isIntersecting&&e.boundingClientRect.top<0));lihat.observe($("tes1"))}else $("atas").classList.add("lewat");
 // ---- garis emas ----
 Emas.besar($("cetakBesar"),{kelas:"lingkaran"},{lama:2});
 Emas.besar($("cetakAkhir"),{kelas:"lingkaran"},{lama:.01});
-$("ovalJari").innerHTML=Emas.svg("lingkaran",false,"besar");
+$("ovalJari").innerHTML=$("jariBesar").innerHTML=Emas.svg("lingkaran",false,"besar");$("jariKecil").innerHTML=Emas.svg("sangkutan");
 const POLA=["lingkaran","sangkutan","lingkaran","sangkutan","busur","lingkaran","sangkutan","sangkutan","lingkaran","busur"].map((jenis,i)=>({jenis,kiri:i%2>0}));
-Emas.kartu($("cetakKartu"),POLA,7);
+Emas.kartu($("cetakKartu"),POLA,2);
 // ---- sembilan karakter ----
 const kecil=t=>t[0].toLowerCase()+t.slice(1);
 $("sembilan").innerHTML=KARAKTER.map((k,i)=>`<button data-i="${i}">${Emas.svg("lambang"+i)}<span>${k.n}</span></button>`).join("");
