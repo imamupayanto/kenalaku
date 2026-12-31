@@ -102,6 +102,6 @@ a.b{cursor:pointer}#bahas{list-style:none;padding:0;border-bottom:1px solid var(
 /* lansia: huruf lebih besar */
 [data-usia=lansia] :is(.isi>p,section>p,section li,footer p,footer li,.butir p,#tabel dd,.cek,.cara li,#langkah li,#tips li,#bahas li,.sisi,#slogan){font-size:21.5px;line-height:1.5}[data-usia=lansia] :is(.kecil,#cara,#tabel dt,.tebal,.ukir small,.jujur){font-size:18.5px!important}[data-usia=lansia] :is(.b,.b2){font-size:21px;min-height:66px}[data-usia=lansia] .besar{font-size:25px}
 #porsi b{font-size:clamp(23px,6.6vw,32px);white-space:nowrap}#porsi i{padding:14px 11px}
-.tanya{margin-top:34px}
+.tanya{margin-top:34px}#kontak{display:contents}
 
 #mulai:disabled{opacity:.55}

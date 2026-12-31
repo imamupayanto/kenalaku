@@ -1,6 +1,6 @@
 // SATU-SATUNYA pengaturan. Nomor WhatsApp untuk semua tombol "Hubungi kami": format 62812..., tanpa tanda.
-// Kalau dikosongkan, tombol hanya menampilkan contoh pesannya.
-const NOMOR_WA="6285925777271";
+// Selama kosong (imam 31 Des 16.18), semua tombol dan kalimat WhatsApp tidak tampil; isi lagi untuk memunculkannya.
+const NOMOR_WA="";
 const PESAN_WA="Halo, saya ingin tahu lebih banyak tentang KenalAku.";
 
 // Dibuat oleh buat-bahan.js dari ../emas/. Jangan diubah langsung. Sidik jari buatan komputer, bukan milik siapa pun.
@@ -90,13 +90,10 @@ const svgPola=(j,balik,besar)=>Emas.svg(j,balik,besar?"besar":"");
 {
 const $=i=>document.getElementById(i),semua=(q,a=document)=>[...a.querySelectorAll(q)];
 // ---- tombol WhatsApp: satu nomor di atur.js ----
-let tutupNanti;const kabar=t=>{$("kabar").firstElementChild.textContent=t;$("kabar").hidden=false;clearTimeout(tutupNanti);tutupNanti=setTimeout(()=>$("kabar").hidden=true,9000)};
-$("kabar").lastElementChild.onclick=()=>$("kabar").hidden=true;
-for(const a of semua("[data-wa]")){
- if(NOMOR_WA){a.href=`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(PESAN_WA)}`;a.target="_blank";a.rel="noopener"}
- else{a.href="#";a.setAttribute("role","button");a.onclick=e=>{e.preventDefault();kabar(`Contoh, nomor WhatsApp belum dipasang. Pesannya nanti: “${PESAN_WA}”`)}}}
+if(NOMOR_WA)for(const a of semua("[data-wa],[data-kontak]")){a.hidden=false;
+ if("wa"in a.dataset){a.href=`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(PESAN_WA)}`;a.target="_blank";a.rel="noopener"}}
 // tombol di atas baru muncul setelah tombol pembuka lewat, supaya tidak ada dua tombol sekaligus
-if("IntersectionObserver"in window){const lihat=new IntersectionObserver(([e])=>$("atas").classList.toggle("lewat",!e.isIntersecting&&e.boundingClientRect.top<0));lihat.observe($("wa1"))}else $("atas").classList.add("lewat");
+if("IntersectionObserver"in window){const lihat=new IntersectionObserver(([e])=>$("atas").classList.toggle("lewat",!e.isIntersecting&&e.boundingClientRect.top<0));lihat.observe(NOMOR_WA?$("wa1"):document.querySelector("#awal h1"))}else $("atas").classList.add("lewat");
 // ---- garis emas ----
 Emas.besar($("cetakBesar"),{kelas:"lingkaran"},{lama:2});
 Emas.besar($("cetakAkhir"),{kelas:"lingkaran"},{lama:.01});

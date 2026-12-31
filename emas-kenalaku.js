@@ -137,8 +137,8 @@ const POLA_KET={sangkutan:"Garis masuk dari satu sisi, berbelok, lalu keluar di 
 
 const DARAH={A:"rapi dan teratur",B:"bebas dan kreatif",O:"luwes dan suka memimpin",AB:"tenang dan rasional"};
 
-// Tombol "Hubungi kami" (layanan pelanggan, bukan ahli karakter; pilihan imam 31 Des 15.09). NOMOR_AHLI: format 62812..., tanpa tanda. Selama kosong, tombol hanya menampilkan contoh pesan.
-const NOMOR_AHLI="6285925777271";
+// Tombol "Hubungi kami" (layanan pelanggan, bukan ahli karakter; pilihan imam 31 Des 15.09). NOMOR_AHLI: format 62812..., tanpa tanda. Selama kosong (imam 31 Des 16.18), tombol dan kalimatnya tidak tampil; isi lagi untuk memunculkannya.
+const NOMOR_AHLI="";
 const BAHAS=[
 ["Kebiasaan mana yang paling layak kamu jaga tahun ini?","Kapan disiplinmu membantu, dan kapan membuatmu kaku?","Bagaimana mencoba hal baru tanpa kehilangan rasa aman?"],
 ["Peluang mana yang layak dikejar, dan mana yang dilepas?","Bagaimana menyelesaikan yang sudah dimulai?","Siapa rekan yang bisa melengkapi kecepatanmu?"],
@@ -1080,7 +1080,7 @@ function laporan(){if(s.jawab.length<BANYAK){s.posisi=s.jawab.length;return buka
  $("belajar").textContent=c.belajar[0];$("langkah").innerHTML=li(c.belajar[1]);$("kerja").innerHTML=li(c.kerja[0]);$("suasana").textContent=c.kerja[1];$("relasi").textContent=c.relasi[0];$("dekat").textContent=c.relasi[1];$("tips").innerHTML=li(c.tips);
  $("ketAhli").textContent=`Untuk ${c.n}, ini yang menarik dibahas bersama orang terdekat:`;$("bahas").innerHTML=li(c.bahas);
  const pesanWa=K.pesan(s.nama,c.n);$("isiPesan").textContent=pesanWa;$("contohPesan").hidden=true;
- if(NOMOR_AHLI)$("konsul").href=`https://wa.me/${NOMOR_AHLI}?text=${encodeURIComponent(pesanWa)}`;else{$("konsul").removeAttribute("href");$("konsul").tabIndex=0}
+ $("kontak").hidden=!NOMOR_AHLI;if(NOMOR_AHLI)$("konsul").href=`https://wa.me/${NOMOR_AHLI}?text=${encodeURIComponent(pesanWa)}`;else{$("konsul").removeAttribute("href");$("konsul").tabIndex=0}
  $("catatan").textContent=`Disusun ${s.nama?"untuk "+s.nama+" ":""}pada ${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} dari 8 jawaban${jariDinilai().length?`, ${jariDinilai().length} pola jari`:""}${DARAH[s.darah]?", dan golongan darah":""}. Kelompok usia ${UMUR[s.usia].nama.toLowerCase()}. Untuk mengenal diri, bukan diagnosis psikologis dan bukan penentu masa depan.`;yakin=false;$("ulang").textContent="Mulai lagi dari awal"}
 const TINGGI=["150px","186px","202px","190px","162px"]; // jempol sampai kelingking
 function peta(){const p=Foto.pola(),ada=p.some(j=>j.ada),contoh=Foto.adaContoh(),n={};for(const j of p)if(j.pola?.jenis)n[j.pola.jenis]=(n[j.pola.jenis]||0)+1;
