@@ -95,4 +95,13 @@ a.b{cursor:pointer}#bahas{list-style:none;padding:0;border-bottom:1px solid var(
 #cuplikGaris[hidden]{display:none}
 #lihat .bidik{width:min(56vw,34svh)}
 
+/* usia dan golongan darah */
+#pilihUsia{display:grid;gap:12px}#pilihUsia button{display:grid;gap:3px;text-align:left;border:1px solid var(--garis);border-radius:22px;background:linear-gradient(150deg,#1d1816,#0f0d0d);padding:17px 20px;min-height:78px}#pilihUsia b{font:400 24px/1.2 Marcellus,serif;color:#f6e9cd}#pilihUsia span{color:#c9bda6;font-size:16.5px}
+#pilihDarah{display:flex;flex-wrap:wrap;gap:12px}#pilihDarah button{border:1px solid var(--garis);border-radius:22px;background:linear-gradient(150deg,#1d1816,#0f0d0d);flex:1 1 40%;min-height:92px;font:400 34px/1 Marcellus,serif;color:#f0dfba}#pilihDarah button:last-child{flex-basis:100%;min-height:62px;font:600 19px/1 Figtree,sans-serif}#pilihDarah [aria-pressed=true]{border-color:#e9cf98;background:#3a2c19}
+#catatanUmur{margin:0 0 26px}#ketDarah{margin-top:14px}
+/* lansia: huruf lebih besar */
+[data-usia=lansia] :is(.isi>p,section>p,section li,footer p,footer li,.butir p,#tabel dd,.cek,.cara li,#langkah li,#tips li,#bahas li,.sisi,#slogan){font-size:21.5px;line-height:1.5}[data-usia=lansia] :is(.kecil,#cara,#tabel dt,.tebal,.ukir small,.jujur){font-size:18.5px!important}[data-usia=lansia] :is(.b,.b2){font-size:21px;min-height:66px}[data-usia=lansia] .besar{font-size:25px}
+#porsi b{font-size:clamp(23px,6.6vw,32px);white-space:nowrap}#porsi i{padding:14px 11px}
+.tanya{margin-top:34px}
+
 #mulai:disabled{opacity:.55}
