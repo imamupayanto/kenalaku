@@ -1081,7 +1081,7 @@ function laporan(){if(s.jawab.length<BANYAK){s.posisi=s.jawab.length;return buka
  $("ketAhli").textContent=`Untuk ${c.n}, ini yang menarik dibahas bersama orang terdekat:`;$("bahas").innerHTML=li(c.bahas);
  const pesanWa=K.pesan(s.nama,c.n);$("isiPesan").textContent=pesanWa;$("contohPesan").hidden=true;
  $("kontak").hidden=!NOMOR_AHLI;if(NOMOR_AHLI)$("konsul").href=`https://wa.me/${NOMOR_AHLI}?text=${encodeURIComponent(pesanWa)}`;else{$("konsul").removeAttribute("href");$("konsul").tabIndex=0}
- $("catatan").textContent=`Disusun ${s.nama?"untuk "+s.nama+" ":""}pada ${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} dari 8 jawaban${jariDinilai().length?`, ${jariDinilai().length} pola jari`:""}${DARAH[s.darah]?", dan golongan darah":""}. Kelompok usia ${UMUR[s.usia].nama.toLowerCase()}. Untuk mengenal diri, bukan diagnosis psikologis dan bukan penentu masa depan.`;yakin=false;$("ulang").textContent="Mulai lagi dari awal"}
+ $("disclaimer").open=false;$("catatan").textContent=`Disusun ${s.nama?"untuk "+s.nama+" ":""}pada ${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})} dari 8 jawaban${jariDinilai().length?`, ${jariDinilai().length} pola jari`:""}${DARAH[s.darah]?", dan golongan darah":""}. Kelompok usia ${UMUR[s.usia].nama.toLowerCase()}. Untuk mengenal diri, bukan diagnosis psikologis dan bukan penentu masa depan.`;yakin=false;$("ulang").textContent="Mulai lagi dari awal"}
 const TINGGI=["150px","186px","202px","190px","162px"]; // jempol sampai kelingking
 function peta(){const p=Foto.pola(),ada=p.some(j=>j.ada),contoh=Foto.adaContoh(),n={};for(const j of p)if(j.pola?.jenis)n[j.pola.jenis]=(n[j.pola.jenis]||0)+1;
  $("ketPeta").textContent=!ada?"Jarinya belum difoto. Pola di kartu hanya contoh.":contoh?"Contoh dari sidik jari buatan komputer, bukan jari asli. Kartunya disusun dari sepuluh pola ini. Gambarnya melambangkan jenis pola, bukan salinan sidik jari.":`Pola garis yang terbaca dari foto ${K.jari}. Fotonya sudah dihapus. Kartunya disusun dari sepuluh pola ini. Gambarnya melambangkan jenis pola, bukan salinan sidik jari.`;
@@ -1120,7 +1120,7 @@ $("pilihDarah").onclick=e=>{const b=e.target.closest("button");if(!b)return;s.da
 $("setuju").onchange=()=>$("salah").textContent="";
 $("mulaiFoto").onclick=()=>{if(!$("setuju").checked){$("salah").textContent="Centang persetujuannya dulu.";$("setuju").focus();return}Foto.mulai()};
 $("keKuis").onclick=()=>buka(s.jawab.length>=BANYAK?"darahTes":s.jawab.length?"tes":"petunjuk",true);
-$("konsul").onclick=()=>{if(!NOMOR_AHLI)$("contohPesan").hidden=false};$("konsul").onkeydown=e=>{if(!NOMOR_AHLI&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click()}};
+$("disclaimer").ontoggle=e=>{if(e.target.open)e.target.scrollIntoView({block:"nearest"})};$("konsul").onclick=()=>{if(!NOMOR_AHLI)$("contohPesan").hidden=false};$("konsul").onkeydown=e=>{if(!NOMOR_AHLI&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click()}};
 $("ulang").onclick=async()=>{if(!yakin){yakin=true;$("ulang").textContent="Ketuk lagi untuk menghapus foto dan laporan ini";return}await Foto.hapus();s=kosong();$("lanjutkan").hidden=true;buka("awal")};
 Foto.siap.then(()=>{$("mulai").disabled=false;$("mulai").textContent="Mulai";$("muat").hidden=true;$("lanjutkan").hidden=!(Foto.pola().some(j=>j.ada)||s.jawab.length);if(s.layar==="daftar")Foto.daftar();buka(s.layar)});
 }
