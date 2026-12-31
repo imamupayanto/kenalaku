@@ -2,8 +2,8 @@
 <html lang="id"><head><meta charset="utf-8"><title>Laporan karakter KenalAku</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b090a%27/%3E%3Cg fill=%27none%27 stroke=%27%23dcb877%27 stroke-width=%272%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2711%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273%27/%3E%3C/g%3E%3C/svg%3E"><meta name="description" content="Potret sepuluh jari, jawab 8 pertanyaan singkat, lalu terima laporan karakter atas namamu.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070608"><meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="emas-huruf.css?v=153ff893">
-<link rel="stylesheet" href="emas.css?v=153ff893"><script defer src="emas-kenalaku.js?v=153ff893"></script></head><body>
+<link rel="stylesheet" href="emas-huruf.css?v=cde20bed">
+<link rel="stylesheet" href="emas.css?v=cde20bed"><script defer src="emas-kenalaku.js?v=cde20bed"></script></head><body>
 
 <main id="awal" class="layar tua"><canvas class="cetakan" id="motifAwal" aria-hidden="true"></canvas>
   <p class="merek">KenalAku</p>
@@ -14,7 +14,7 @@
 
 <main id="izin" class="layar tua" hidden><div class="isi"><button id="izinMundur" class="bulat" aria-label="Kembali">←</button>
   <h1>Potret sepuluh ujung jari</h1>
-  <ol class="cara"><li>Kilat dan zoom 3x menyala sendiri.</li><li>Isi oval dengan ujung jari, ujungnya ke atas.</li><li>Foto terambil saat garisnya tajam.</li></ol>
+  <ol class="cara"><li>Kilat dan zoom 3x menyala sendiri.</li><li>Arahkan ujung jari ke oval, ujungnya ke atas. Tidak harus pas.</li><li>Foto terambil sendiri begitu garisnya cukup jelas.</li></ol>
   <label class="cek"><input type="checkbox" id="setuju"><span>Saya setuju sidik jari saya difoto di halaman ini. Setiap foto dihapus begitu polanya terbaca, dan tidak dikirim ke mana pun.</span></label>
   <fieldset><legend>Boleh diisi, boleh dilewati</legend><p class="kecil">Tidak memengaruhi hasil.</p><div class="dua"><label>Jenis kelamin<select id="kelamin"><option value="">Lewati</option><option>Perempuan</option><option>Laki-laki</option></select></label><label>Golongan darah<select id="darah"><option value="">Lewati</option><option>A</option><option>B</option><option>AB</option><option>O</option></select></label></div></fieldset>
   <p class="awas" id="salah" role="alert"></p>
@@ -49,7 +49,7 @@
   <label class="f">Besar <input type="range" id="besar" min="1" max="8" step="0.05" value="1"></label><p id="nilaiPas" role="status"></p>
   <button class="b" id="pakaiPas">Pakai posisi ini</button><div class="dua"><button class="b2" id="putar">Putar</button><button class="b2" id="batalPas">Batal</button></div></div></main>
 
-<main id="lihat" class="layar tua" hidden><div class="isi"><p id="lihatJari" class="tebal"></p><div class="bidik"><img id="cuplik" alt="Foto ujung jari yang baru diambil"><div id="cuplikEmas"></div></div>
+<main id="lihat" class="layar tua" hidden><div class="isi"><p id="lihatJari" class="tebal"></p><div class="bidik"><img id="cuplik" alt="Foto ujung jari yang baru diambil"><canvas id="cuplikGaris" width="560" height="728" role="img" aria-label="Garis jarimu dari foto tadi, dibuat hitam putih"></canvas></div>
   <h1 id="judulLihat"></h1><p id="ketLihat"></p><div id="pilihPola"></div>
   <button class="b" id="utama"></button><button class="b2" id="kedua">Foto ulang</button><button class="b3" id="bukanIni">Tidak mirip? Pilih sendiri</button></div></main>
 

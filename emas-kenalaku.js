@@ -236,8 +236,8 @@ const Inti = (() => {
   const NAMA = ['jempol', 'telunjuk', 'jari tengah', 'jari manis', 'kelingking'];
   const JARI = ['kanan', 'kiri'].flatMap(t => NAMA.map((n, i) => ({ id: t + (i + 1), tangan: t, no: i, pendek: n.replace('jari ', ''), nama: n[0].toUpperCase() + n.slice(1) + ' ' + t, berkas: `${t}-${i + 1}-${n.replace('jari ', '')}.jpg` })));
 // Nilai garis 0-100. Foto asli yang ujung jarinya terbaca bernilai sekitar 75-99; foto buram paling tinggi 72 (di ruas bawah), ujung jarinya 17.
-  // Baru diuji pada satu orang dan satu HP, jadi angka ini perlu disetel lagi setelah ada lebih banyak foto.
-  const BAIK = 75, OTOMATIS = 78;
+  // 31 Des: dilonggarkan (dulu 75 dan 78) setelah uji alat/uji-longgar.js: di atas 55 polanya tetap terbaca benar. Nilai kini dihitung dari bagian yang berkulit saja.
+  const BAIK = 45, OTOMATIS = 55, DEKAT = 35;
 
   function abu(d, n) { const g = new Float32Array(n); for (let i = 0; i < n; i++) g[i] = .3 * d[i * 4] + .59 * d[i * 4 + 1] + .11 * d[i * 4 + 2]; return g; }
   function kotak(a, W, H, r) { // rata-rata kotak, dua arah
@@ -256,19 +256,19 @@ const Inti = (() => {
     const dalam = (x, y) => ((x - W / 2) / (W * .36)) ** 2 + ((y - H / 2) / (H * .38)) ** 2 < 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; p[i] = (h[i] - l[i]) / Math.max(20, l[i]) * 100; if (dalam(x, y)) { m++; rata += g[i]; if (g[i] > 247) silau++; } }
     rata /= m; silau = silau / m;
-    const B = 24; let petak = 0, baik = 0;
+    const B = 24; let petak = 0, baik = 0, petakKulit = 0, baikKulit = 0;
     for (let by = 0; by + B <= H; by += B / 2) for (let bx = 0; bx + B <= W; bx += B / 2) {
-      if (!dalam(bx + B / 2, by + B / 2)) continue; petak++;
+      if (!dalam(bx + B / 2, by + B / 2)) continue; petak++; let kk = 0; for (let y = by + 4; y < by + B; y += 8) for (let x = bx + 4; x < bx + B; x += 8) { const i = (y * W + x) * 4; if (d[i] > d[i + 2] * 1.12 && d[i] > d[i + 1] * 1.04 && d[i] > 45) kk++; } const kl = kk >= 7; if (kl) petakKulit++;
       let xx = 0, yy = 0, xy = 0, e = 0, zx = 0, zy = 0;
       for (let y = Math.max(1, by); y < Math.min(H - 1, by + B); y++) for (let x = Math.max(1, bx); x < Math.min(W - 1, bx + B); x++) {
         const i = y * W + x, a = p[i + 1] - p[i - 1], b = p[i + W] - p[i - W]; xx += a * a; yy += b * b; xy += a * b; e += p[i] * p[i]; if (p[i] * p[i - 1] < 0) zx++; if (p[i] * p[i - W] < 0) zy++; }
       const koh = Math.hypot(xx - yy, 2 * xy) / (xx + yy + 1e-6), kuat = Math.sqrt(e / (B * B));
       // tepi jari atau bayangan hanya berganti gelap-terang sekali per petak; garis sidik jari berkali-kali
-      if (koh > .45 && kuat > .8 && kuat < (tinta ? 95 : 25) && Math.max(zx, zy) / B > 1.6) baik++;
+      if (koh > .45 && kuat > .8 && kuat < (tinta ? 95 : 25) && Math.max(zx, zy) / B > 1.6) { baik++; if (kl) baikKulit++; }
     }
     const garis = Math.round(100 * baik / Math.max(1, petak));
     const status = rata < 45 ? 'gelap' : !tinta && silau > .12 ? 'silau' : garis >= 55 ? 'baik' : garis >= 30 ? 'cukup' : 'buram';
-    return { garis, terang: Math.round(rata), silau: Math.round(silau * 100), status };
+    return { garis, garisKulit: petakKulit < petak * .3 ? 0 : Math.round(100 * baikKulit / petakKulit), terang: Math.round(rata), silau: Math.round(silau * 100), status };
   }
 
   // Bagian oval yang tampak seperti kulit (lebih merah daripada hijau dan biru), supaya pola di meja atau kain tidak dikira garis jari.
@@ -281,8 +281,8 @@ const Inti = (() => {
     return k / n;
   }
   function nilai(d, W, H) { // status akhir: baik, buram, jauh, gelap, silau
-    const m = mutu(d, W, H); m.kulit = kulit(d, W, H);
-    if (m.status !== 'gelap' && m.status !== 'silau') m.status = m.kulit < .75 ? 'jauh' : m.garis >= BAIK ? 'baik' : 'buram';
+    const m = mutu(d, W, H); m.garis = m.garisKulit; m.kulit = kulit(d, W, H);
+    if (m.status !== 'gelap' && m.status !== 'silau') m.status = m.kulit < .5 ? 'jauh' : m.garis >= BAIK ? 'baik' : 'buram';
     return m;
   }
   // Zoom perangkat memakai 1..8 atau 100..800, tergantung HP. Kekurangannya ditutup dengan memotong gambar.
@@ -308,7 +308,7 @@ const Inti = (() => {
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, berkas.length, true); e.setUint16(10, berkas.length, true); e.setUint32(12, besar, true); e.setUint32(16, letak, true);
     return new Blob([...bagian, ...pusat, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
-  return { JARI, BAIK, OTOMATIS, nilai, aturZoom, potong, zip };
+  return { JARI, BAIK, OTOMATIS, DEKAT, nilai, aturZoom, potong, zip };
 })();
 if (typeof module !== 'undefined') module.exports = Inti;
 
@@ -353,20 +353,69 @@ function satu(T,W,H,r){
     const cab=del.length===1?del[0].x-p.x:0;
     if(buka<-10&&buka>-170)jenis="terbalik";
     else{const miring=(buka<-90?buka+360:buka)-90;jenis=Math.abs(miring)<7&&Math.abs(cab)<4?"ragu":(Math.abs(miring)<7?cab>0:miring>0)?"kiri":"kanan"}}
-  return{jenis,mutu,buka,inti:inti.length,del:del.length}}
+  return{jenis,mutu,buka,inti:inti.length,del:del.length,pusat:inti.length?[inti.reduce((a,p)=>a+p.x,0)/inti.length*L+3,inti.reduce((a,p)=>a+p.y,0)/inti.length*L+3]:null}}
 // hasil.jenis: busur | kiri | kanan | lingkaran (kiri/kanan = sisi gambar tempat sangkutan membuka). yakin=false -> minta pengguna memilih.
 function baca(d,W=360,H=480){const T=tensor(d,W,H),r=[7,10,13].map(x=>satu(T,W,H,x)),n={};r.forEach(x=>n[x.jenis]=(n[x.jenis]||0)+1);
   const jenis=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],mutu=r[1].mutu,sah=["busur","kiri","kanan","lingkaran"].includes(jenis);
   return{jenis:sah?jenis:null,yakin:sah&&n[jenis]===3&&mutu>=(jenis==="busur"?.93:.85),mutu,rinci:r}}
 // Foto langsung telapak: kelingking tangan kanan ada di kiri gambar.
 const arah=(jenis,tangan)=>jenis==="kiri"||jenis==="kanan"?((jenis==="kiri")===(tangan==="kanan")?"kelingking":"jempol"):null;
-return{baca,arah}})();
+// pola terdekat walau pembacaannya lemah: suara terbanyak; satu pusat tanpa arah jelas tetap sangkutan
+const dekat=h=>h.jenis||(h.rinci[1].inti>=2?"lingkaran":h.rinci[1].inti?"sangkutan":"busur");
+// yakin bila foto asli dan foto yang sudah dibersihkan sama-sama bulat pada pola yang sama
+const bulat=h=>h.jenis&&h.rinci.every(x=>x.jenis===h.jenis);
+const pasti=(p,q)=>!!(bulat(p)&&bulat(q)&&p.jenis===q.jenis&&p.mutu>=(p.jenis==="busur"?.75:.65));
+return{baca,arah,dekat,pasti}})();
 if(typeof module!=="undefined")module.exports=Pola;
+
+// Gambar hitam putih dari foto jari: garis yang memang ada di foto diperjelas menurut arahnya, bagian yang tidak terbaca dibiarkan kosong.
+// Tidak ada garis yang ditambahkan dan tidak ada pola contoh. Semua dihitung di HP.
+const Garis=(()=>{
+function kotak(a,W,H,r){const b=new Float32Array(a.length),c=new Float32Array(a.length),n=2*r+1;
+  for(let y=0;y<H;y++){let s=0;const o=y*W;for(let k=-r;k<=r;k++)s+=a[o+Math.min(W-1,Math.max(0,k))];for(let x=0;x<W;x++){b[o+x]=s/n;s+=a[o+Math.min(W-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;for(let k=-r;k<=r;k++)s+=b[Math.min(H-1,Math.max(0,k))*W+x];for(let y=0;y<H;y++){c[y*W+x]=s/n;s+=b[Math.min(H-1,y+r+1)*W+x]-b[Math.max(0,y-r)*W+x]}}
+  return c}
+const halus=(a,W,H,r)=>kotak(kotak(a,W,H,r),W,H,r),jepit=(v,a,b)=>v<a?a:v>b?b:v,lembut=(v,a,b)=>{v=jepit((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+// g: garis (+ terang, - gelap), j: kejelasan 0..1 tiap piksel
+function bersih(d,W=360,H=480){
+  const n=W*H,g=new Float32Array(n),kl=new Float32Array(n);
+  for(let i=0;i<n;i++){const r=d[i*4],h=d[i*4+1],b=d[i*4+2];g[i]=.3*r+.59*h+.11*b;kl[i]=r>45&&r>b*1.08?1:0}
+  const h=halus(g,W,H,1),l=halus(g,W,H,6),p=new Float32Array(n),q=new Float32Array(n);
+  for(let i=0;i<n;i++){p[i]=(h[i]-l[i])/Math.max(20,l[i])*100;q[i]=p[i]*p[i]}
+  const e=halus(q,W,H,12);for(let i=0;i<n;i++)p[i]=jepit(p[i]/(Math.sqrt(e[i])+.35),-2.5,2.5);
+  const a=new Float32Array(n),b=new Float32Array(n),t=new Float32Array(n);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,u=p[i+1]-p[i-1],v=p[i+W]-p[i-W];a[i]=u*u-v*v;b[i]=2*u*v;t[i]=u*u+v*v}
+  const A=halus(a,W,H,6),B=halus(b,W,H,6),C=halus(t,W,H,6),K=halus(kl,W,H,7),j=new Float32Array(n),c=new Float32Array(n),s=new Float32Array(n);
+  for(let i=0;i<n;i++){const f=Math.atan2(-B[i],-A[i])/2;c[i]=Math.cos(f);s[i]=Math.sin(f);j[i]=lembut(Math.hypot(A[i],B[i])/(C[i]+1e-6),.28,.5)*lembut(Math.sqrt(e[i]),.35,.8)*(1-lembut(Math.sqrt(e[i]),18,28))*lembut(K[i],.9,.995)}
+  const tapis=(z,ker,dx,dy)=>{const o=new Float32Array(n),r=ker.length-1,m=r+2;for(let y=m;y<H-m;y++)for(let x=m;x<W-m;x++){const i=y*W+x;if(j[i]<.01)continue;const u=dx?c[i]:-s[i],v=dx?s[i]:c[i];let w=ker[0]*z[i];
+    for(let k=1;k<=r;k++)for(const S of[k,-k]){const X=x+S*u,Y=y+S*v,X0=X|0,Y0=Y|0,fx=X-X0,fy=Y-Y0,q=Y0*W+X0;w+=ker[k]*((z[q]*(1-fx)+z[q+1]*fx)*(1-fy)+(z[q+W]*(1-fx)+z[q+W+1]*fx)*fy)}o[i]=w}return o};
+  const gs=(m,s)=>{const k=[];let t=0;for(let i=0;i<=m;i++){k.push(Math.exp(-i*i/2/s/s));t+=k[i]*(i?2:1)}return k.map(v=>v/t)},sempit=gs(7,1.1),lebar=gs(7,3.4);
+  const o=tapis(tapis(p,gs(7,3.4),true),sempit.map((v,i)=>v-lebar[i]),false); // sepanjang garis dihaluskan, melintang garis dipertajam
+  const E=halus(o.map(v=>v*v),W,H,8);for(let i=0;i<n;i++)o[i]/=Math.sqrt(E[i])+.04;
+  let u=0,v=0;for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)if(((x-W/2)/(W*.36))**2+((y-H/2)/(H*.38))**2<1){u++;v+=j[y*W+x]}
+  return{g:o,j,W,H,luas:v/u}} // luas: bagian oval yang garisnya terbaca, 0..1
+// kotak jari di foto (dari warna kulit), untuk memusatkan jari yang kecil atau tergeser. null = sudah pas
+function bingkai(d,W=360,H=480){const kx=new Float32Array(W/6),ky=new Float32Array(H/6);let n=0;
+  for(let y=0;y<H;y+=6)for(let x=0;x<W;x+=6){const i=(y*W+x)*4;if(d[i]>45&&d[i]>d[i+2]*1.12&&d[i]>d[i+1]*1.04){kx[x/6]++;ky[y/6]++;n++}}
+  if(n<400)return null;const batas=(a,m)=>{const q=Math.max(...a)*m;let i=0,j=a.length-1;while(a[i]<q)i++;while(a[j]<q)j--;return[i*6,j*6+6]};
+  const[x0,x1]=batas(kx,.3),[y0,y1]=batas(ky,.3),z=jepit(Math.min(W*.93/(x1-x0),H*.95/(y1-y0)),1,1.7),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  return z<1.08&&Math.abs(cx-W/2)<14&&Math.abs(cy-H/2)<18?null:{x:cx-W/2/z,y:cy-H/2/z,w:W/z,h:H/z}}
+// lukis bagian di sekitar pusat ke kanvas 2D: garis hitam di atas putih gading
+function lukis(x,h,pusat,lebar=250){const{width:w,height:t}=x.canvas,im=x.createImageData(w,t),z=lebar/w,W=h.W,H=h.H,cx=jepit(pusat[0],lebar*.42,W-lebar*.42),cy=jepit(pusat[1],t*z*.42,H-t*z*.42);
+  const amb=(a,X,Y)=>{if(X<0||Y<0||X>=W-1||Y>=H-1)return 0;const x0=X|0,y0=Y|0,u=X-x0,v=Y-y0,q=y0*W+x0;return(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+W]*(1-u)+a[q+W+1]*u)*v};
+  for(let y=0;y<t;y++)for(let i=0;i<w;i++){const X=cx+(i-w/2)*z,Y=cy+(y-t/2)*z,j=amb(h.j,X,Y),v=lembut(amb(h.g,X,Y),-.28,.28)*lembut(j,.15,.6),k=(y*w+i)*4;im.data[k]=246-v*232;im.data[k+1]=241-v*229;im.data[k+2]=230-v*219;im.data[k+3]=255}
+  x.putImageData(im,0,0)}
+// untuk uji: hasil bersih sebagai foto kulit lagi
+const rgba=h=>{const d=new Uint8ClampedArray(h.g.length*4);for(let i=0;i<h.g.length;i++){const v=150+jepit(h.g[i],-1.5,1.5)*14*h.j[i];d[i*4]=v*1.12;d[i*4+1]=v*.85;d[i*4+2]=v*.72;d[i*4+3]=255}return d};
+// titik tengah bagian yang terbaca, dan luasnya (0..1)
+function tengah(h){let a=0,x0=0,y0=0;for(let y=0;y<h.H;y+=4)for(let x=0;x<h.W;x+=4){const v=h.j[y*h.W+x];a+=v;x0+=v*x;y0+=v*y}return a?[x0/a,y0/a]:[h.W/2,h.H/2]}
+return{bersih,bingkai,tengah,lukis,rgba}})();
+if(typeof module!=="undefined")module.exports=Garis;
 
 // Kamera dan galeri, disalin dari ../foto/app.js (halaman foto yang sudah jalan) lalu ditambah pembacaan pola.
 // Tidak ada kode pengiriman. Foto dibuang begitu polanya terbaca; yang disimpan sementara di HP hanya kode pola.
 const Foto = (() => {
-const { JARI, BAIK, OTOMATIS } = Inti;
+const { JARI, BAIK, OTOMATIS, DEKAT } = Inti;
 const $ = id => document.getElementById(id);
 const tidur = ms => new Promise(r => setTimeout(r, ms));
 const S = { layar: 'awal', ke: 0, foto: {}, kilat: true, zoom: 3, calon: null };
@@ -406,10 +455,11 @@ function lukisDaftar() {
 }
 
 // ---- kamera ----
-let arus = null, trek = null, bisa = {}, digital = 1, putaran = 0, tahan = 0, lama = null, sibuk = false;
+let arus = null, trek = null, bisa = {}, digital = 1, putaran = 0, tahan = 0, lama = null, sibuk = false, simpan = null, lamaDekat = 0;
 const kecil = Object.assign(document.createElement('canvas'), { width: 360, height: 480 }), kx = kecil.getContext('2d', { willReadFrequently: true });
 const adaKilat = c => c.torch === true || Array.isArray(c.torch) && c.torch.includes(true);
-function tutupKamera() { putaran++; arus?.getTracks().forEach(t => t.stop()); arus = trek = null; $('video').srcObject = null; }
+const buangSimpan = () => { if (simpan) simpan.k.width = 0; simpan = null; lamaDekat = 0; };
+function tutupKamera() { putaran++; buangSimpan(); arus?.getTracks().forEach(t => t.stop()); arus = trek = null; $('video').srcObject = null; }
 async function nyalakan(video) {
   arus?.getTracks().forEach(t => t.stop());
   arus = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 3840 }, height: { ideal: 2160 }, ...video } });
@@ -449,7 +499,7 @@ async function potret() {
       if (p !== putaran) return;
     }
     await atur(); trek.onended = () => { if (S.layar === 'kamera') tanpa('Kamera terputus.'); };
-    tahan = 0; lama = null; sibuk = false; pantau(p);
+    tahan = 0; lama = null; sibuk = false; buangSimpan(); pantau(p);
   } catch (e) {
     if (p !== putaran) return;
     tanpa(e?.name === 'NotAllowedError' ? 'Izin kamera belum diberikan.' : e?.name === 'NotReadableError' ? 'Kamera sedang dipakai aplikasi lain.' : 'Kamera di halaman ini tidak bisa dibuka.');
@@ -464,6 +514,7 @@ function ambilKecil() {
 }
 function gerakan(d) { const n = []; for (let y = 120; y < 360; y += 12) for (let x = 90; x < 270; x += 12) n.push(d[(y * 360 + x) * 4 + 1]); const g = lama ? n.reduce((a, x, i) => a + Math.abs(x - lama[i]), 0) / n.length : 99; lama = n; return g; }
 async function pantau(p) {
+  let lalu = 0;
   while (p === putaran) {
     if (!sibuk) {
       const a = ambilKecil();
@@ -472,25 +523,33 @@ async function pantau(p) {
         if (a.m.status === 'gelap') kata = S.kilat && !$('kilat').hidden ? 'Terlalu gelap. Dekatkan jari.' : 'Terlalu gelap. Nyalakan kilat.';
         else if (!ada) kata = 'Isi oval dengan ujung jari';
         else if (a.m.status === 'silau') kata = 'Terlalu silau. Jauhkan sedikit.';
-        else if (a.m.status === 'jauh') kata = 'Dekatkan sampai jari memenuhi oval';
-        else if (a.m.garis < 35) kata = 'Belum tajam. Maju mundurkan HP pelan-pelan.';
-        else if (a.m.garis < OTOMATIS) kata = 'Hampir tajam. Tahan diam.';
-        else kata = g > 14 ? 'Sudah tajam. Tahan diam.' : 'Tajam! Jangan bergerak.';
-        const siap = a.m.garis >= OTOMATIS && a.m.status === 'baik' && g <= 14; tahan = siap ? tahan + 1 : 0;
+        else if (a.m.status === 'jauh') kata = 'Dekatkan jari sedikit lagi';
+        else if (a.m.garis < DEKAT) kata = 'Belum tajam. Maju mundurkan HP pelan-pelan.';
+        else if (a.m.garis < OTOMATIS) kata = 'Hampir. Tahan sebentar.';
+        else kata = g > 26 ? 'Sudah jelas. Tahan sebentar.' : 'Jelas! Tahan.';
+        const siap = a.m.garis >= OTOMATIS && a.m.status === 'baik' && g <= 26; tahan = siap ? tahan + 1 : 0;
+        // sudah hampir jelas beberapa detik: pakai bingkai terbaiknya, supaya tidak ada yang tertahan di sini
+        const hampir = ada && a.m.garis >= DEKAT && (a.m.status === 'baik' || a.m.status === 'buram');
+        if (hampir) { lamaDekat += lalu ? Math.min(600, Date.now() - lalu) : 0; if (g <= 40 && (!simpan || a.m.garis > simpan.m.garis)) { if (simpan) simpan.k.width = 0; simpan = { k: bingkaiPenuh(), m: a.m }; } }
+        else if (!ada || a.m.garis < DEKAT / 2) buangSimpan();
+        lalu = Date.now();
         if ($('arahan').textContent !== kata) $('arahan').textContent = kata;
         cincin(ada ? Math.min(100, a.m.garis / OTOMATIS * 100) : 0);
-        if (tahan >= 3) jepret(p);
+        if (tahan >= 2 || lamaDekat > 3000 && simpan) jepret(p);
       }
     }
     await tidur(180);
   }
 }
+function bingkaiPenuh() {
+  const v = $('video'), c = Inti.potong(v.videoWidth, v.videoHeight, digital), w = Math.round(Math.min(1500, Math.max(900, c.w))), k = Object.assign(document.createElement('canvas'), { width: w, height: Math.round(w * 4 / 3) }), x = k.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, k.width, k.height); return k;
+}
 async function jepret(p = putaran) { // beberapa bingkai berturut-turut, lalu simpan yang paling tajam
-  if (sibuk || !$('video').videoWidth) return; sibuk = true; $('arahan').textContent = 'Memotret…';
-  let baik = null;
+  if (sibuk || !$('video').videoWidth) return; sibuk = true; $('arahan').textContent = 'Memotret…'; cincin(100);
+  let baik = simpan; simpan = null; lamaDekat = 0;
   for (let i = 0; i < 5 && p === putaran; i++) {
-    const v = $('video'), c = Inti.potong(v.videoWidth, v.videoHeight, digital), w = Math.round(Math.min(1500, Math.max(900, c.w))), k = Object.assign(document.createElement('canvas'), { width: w, height: Math.round(w * 4 / 3) }), x = k.getContext('2d');
-    x.imageSmoothingQuality = 'high'; x.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, k.width, k.height);
+    const k = bingkaiPenuh();
     kx.drawImage(k, 0, 0, 360, 480); const m = Inti.nilai(kx.getImageData(0, 0, 360, 480).data, 360, 480);
     if (!baik || m.garis > baik.m.garis) { if (baik) baik.k.width = 0; baik = { k, m }; } else k.width = 0;
     await tidur(90);
@@ -502,29 +561,38 @@ async function jepret(p = putaran) { // beberapa bingkai berturut-turut, lalu si
 // ---- hasil ----
 const POLA = { busur: 'Busur', sangkutan: 'Sangkutan', lingkaran: 'Lingkaran' };
 const namaPola = p => !p?.jenis ? 'Belum terbaca' : POLA[p.jenis];
-const ketPola = p => !p.arah ? '' : `Membuka ke arah ${p.arah}.`;
+const ketPola = p => p.jenis === 'busur' ? 'Garisnya naik lalu turun seperti bukit.' : p.jenis === 'lingkaran' ? 'Garisnya berputar di tengah.' : p.arah ? `Garisnya berbelok, membuka ke arah ${p.arah}.` : 'Garisnya masuk, berbelok, lalu keluar lagi.';
+// foto -> jari dipusatkan -> garis hitam putih -> pola terdekat
+function telaah(kanvas) {
+  kx.drawImage(kanvas, 0, 0, 360, 480); let d = kx.getImageData(0, 0, 360, 480).data; const f = Garis.bingkai(d);
+  if (f) { const z = kanvas.width / 360; kx.fillStyle = '#000'; kx.fillRect(0, 0, 360, 480); kx.imageSmoothingQuality = 'high'; kx.drawImage(kanvas, f.x * z, f.y * z, f.w * z, f.h * z, 0, 0, 360, 480); d = kx.getImageData(0, 0, 360, 480).data; }
+  const g = Garis.bersih(d), a = Pola.baca(d), b = Pola.baca(Garis.rgba(g)), yakin = Pola.pasti(a, b) && g.luas > .5, jenis = Pola.dekat(a.jenis ? a : b);
+  return { g, jenis, yakin, luas: g.luas, pusat: a.rinci[1].pusat || b.rinci[1].pusat || Garis.tengah(g) };
+}
 async function periksa(kanvas, m, cara) {
-  const blob = await new Promise(r => kanvas.toBlob(r, 'image/jpeg', .94)); if (!blob) return pesan('Foto gagal dibuat. Coba lagi.');
-  kx.drawImage(kanvas, 0, 0, 360, 480);
-  const jelas = m.status === 'baik', b = Pola.baca(kx.getImageData(0, 0, 360, 480).data), arah = Pola.arah(b.jenis, jari().tangan);
-  const tebak = { jenis: arah ? 'sangkutan' : b.jenis, arah, oleh: 'hp' }, yakin = jelas && b.yakin;
-  S.calon = { id: jari().id, blob, skor: jelas ? m.garis : Math.min(m.garis, BAIK - 1), waktu: Date.now(), cara, pola: yakin ? tebak : null };
+  if ($('arahan')) $('arahan').textContent = 'Memperjelas garis…'; await tidur(30);
+  const blob = await new Promise(r => kanvas.toBlob(r, 'image/jpeg', .9)); if (!blob) return pesan('Foto gagal dibuat. Coba lagi.');
+  const h = telaah(kanvas), arah = Pola.arah(h.jenis, jari().tangan), jenis = arah ? 'sangkutan' : h.jenis, lemah = h.luas < .35, tebakan = !h.yakin;
+  S.calon = { id: jari().id, blob, skor: lemah ? 0 : 100, waktu: Date.now(), cara, pola: { jenis, arah, oleh: tebakan ? 'tebakan' : 'hp' } };
   if ($('cuplik').src) URL.revokeObjectURL($('cuplik').src); $('cuplik').src = URL.createObjectURL(blob);
+  const c = $('cuplikGaris'); c.hidden = h.luas < .15; /* hampir tidak ada garis: perlihatkan fotonya saja */ Garis.lukis(c.getContext('2d'), h.g, h.pusat); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
   $('lihatJari').textContent = jari().nama;
   const lagi = JARI.findIndex((j, i) => i !== S.ke && !S.foto[j.id]), lanjut = lagi < 0 ? 'Selesai' : `Lanjut ${JARI[berikut(S.ke + 1)].nama.toLowerCase()}`;
   const tampil = pilih => {
-    const p = S.calon.pola; $('pilihPola').hidden = !pilih; $('bukanIni').hidden = pilih;
-    $('judulLihat').textContent = !jelas ? 'Garisnya belum jelas' : pilih ? 'Yang mana paling mirip?' : namaPola(p);
-    $('ketLihat').textContent = !jelas ? (m.status === 'gelap' ? 'Fotonya terlalu gelap. ' : m.status === 'silau' ? 'Fotonya terlalu silau. ' : m.status === 'jauh' ? 'Jarinya belum memenuhi oval. ' : '') + 'Foto ulang, atau cocokkan sendiri di bawah.' : pilih ? 'HP belum yakin membaca pola ini. Bantu cocokkan, ya.' : p.jenis === 'sangkutan' ? ketPola(p) : p.jenis === 'busur' ? 'Garisnya naik lalu turun seperti bukit.' : 'Garisnya berputar di tengah.';
-    $('utama').hidden = pilih; $('utama').textContent = lanjut;
-    const e = $('cuplikEmas'); e.innerHTML = pilih || !p?.jenis ? '' : svgPola(p.jenis, !(p.arah ? (p.arah === 'kelingking') === (jari().tangan === 'kanan') : jari().tangan === 'kanan'), true); // garis emas menggantikan foto
+    const nama = POLA[jenis].toLowerCase(), sebab = m.status === 'gelap' ? 'Fotonya terlalu gelap. ' : m.status === 'silau' ? 'Fotonya terlalu silau. ' : m.status === 'jauh' ? 'Jarinya terlalu jauh. ' : '';
+    $('pilihPola').hidden = !pilih; $('bukanIni').hidden = pilih;
+    $('judulLihat').textContent = pilih ? 'Yang mana paling mirip?' : tebakan ? `Mirip ${nama}` : POLA[jenis];
+    $('ketLihat').textContent = pilih ? 'Cocokkan dengan garis di atas.' : lemah ? `${sebab}Banyak garis belum terbaca, jadi ini tebakan lemah. Sebaiknya foto ulang. Kalau dilewati, jari ini tidak ikut dihitung.` : tebakan ? `${sebab}Ini masih tebakan. Boleh dipakai, atau foto ulang supaya lebih pasti.` : ketPola(S.calon.pola);
+    const u = $('utama'), k = $('kedua'); u.hidden = pilih;
+    if (lemah) { u.textContent = 'Foto ulang'; u.onclick = potret; k.textContent = lanjut; k.onclick = () => { S.calon.pola = null; pakai(); }; if (pilih) { k.textContent = 'Foto ulang'; k.onclick = potret; } }
+    else { u.textContent = lanjut; u.onclick = pakai; k.textContent = 'Foto ulang'; k.onclick = potret; }
   };
-  $('bukanIni').onclick = () => { tampil(true); $('ketLihat').textContent = 'Pilih gambar yang paling mirip.'; };
-  $('pilihPola').onclick = e => { const k = e.target.closest('button'); if (!k) return; const j = k.dataset.p || null; S.calon.pola = { jenis: j, arah: j === 'sangkutan' ? arah : null, oleh: 'pengguna' }; pakai(); };
-  $('utama').onclick = pakai; $('kedua').onclick = potret; tampil(!yakin); ke('lihat');
+  $('bukanIni').onclick = () => tampil(true);
+  $('pilihPola').onclick = e => { const k = e.target.closest('button'); if (!k) return; const j = k.dataset.p || null; S.calon.pola = { jenis: j, arah: j === 'sangkutan' ? arah : null, oleh: 'pengguna' }; S.calon.skor = j ? 100 : 0; pakai(); };
+  tampil(false); ke('lihat');
 }
 async function pakai() {
-  const f = S.calon; if (!f) return; S.calon = null; delete f.blob; if ($('cuplik').src) { URL.revokeObjectURL($('cuplik').src); $('cuplik').removeAttribute('src'); } S.foto[f.id] = f; // foto mentah dibuang di sini
+  const f = S.calon; if (!f) return; S.calon = null; delete f.blob; if ($('cuplik').src) { URL.revokeObjectURL($('cuplik').src); $('cuplik').removeAttribute('src'); } $('cuplikGaris').getContext('2d').clearRect(0, 0, 9999, 9999); S.foto[f.id] = f; // foto mentah dibuang di sini
   await taruh(f); const k = berikut(); if (k < 0) return ke('daftar'); S.ke = k; potret();
 }
 
@@ -539,7 +607,7 @@ function gambar(x, W, H) {
 function nilai() { gambar(kx, 360, 480); return Inti.nilai(kx.getImageData(0, 0, 360, 480).data, 360, 480); }
 let tn; function lukisPas() {
   gambar(px, 360, 480); px.save(); px.fillStyle = '#140a1899'; px.beginPath(); px.rect(0, 0, 360, 480); px.moveTo(310, 240); px.ellipse(180, 240, 130, 182, 0, 0, Math.PI * 2); px.fill('evenodd'); px.strokeStyle = '#fff'; px.lineWidth = 4; px.beginPath(); px.ellipse(180, 240, 130, 182, 0, 0, 7); px.stroke(); px.restore();
-  clearTimeout(tn); tn = setTimeout(() => { const m = nilai(), b = m.status === 'baik'; $('nilaiPas').className = b ? 'ok' : 'awas'; $('nilaiPas').textContent = b ? `Garisnya terbaca, nilai ${m.garis} dari 100.` : m.status === 'gelap' ? 'Terlalu gelap.' : m.status === 'silau' ? 'Terlalu silau.' : m.status === 'jauh' ? 'Jarinya belum memenuhi oval. Perbesar atau geser.' : `Belum terbaca, nilai ${m.garis} dari 100. Perbesar atau geser ke ujung jari.`; }, 120);
+  clearTimeout(tn); tn = setTimeout(() => { const m = nilai(), b = m.status === 'baik'; $('nilaiPas').className = b ? 'ok' : 'awas'; $('nilaiPas').textContent = b ? 'Garisnya terbaca.' : m.status === 'gelap' ? 'Terlalu gelap.' : m.status === 'silau' ? 'Terlalu silau.' : m.status === 'jauh' ? 'Jarinya belum memenuhi oval. Perbesar atau geser.' : 'Garisnya belum jelas. Perbesar atau geser ke ujung jari.'; }, 120);
 }
 async function cariPas() { // coba beberapa ukuran dan letak, pilih yang terluas dengan garis jelas
   const [iw, ih] = ukuran(), hasil = []; $('nilaiPas').className = 'kecil'; $('nilaiPas').textContent = 'Mencari ujung jari…';
@@ -670,7 +738,7 @@ function laporan(){if(s.jawab.length<BANYAK){s.posisi=s.jawab.length;return buka
 const TINGGI=["150px","186px","202px","190px","162px"]; // jempol sampai kelingking
 function peta(){const p=Foto.pola(),ada=p.some(j=>j.ada),contoh=Foto.adaContoh(),n={};for(const j of p)if(j.pola?.jenis)n[j.pola.jenis]=(n[j.pola.jenis]||0)+1;
  $("ketPeta").textContent=!ada?"Jarimu belum difoto. Pola di kartu hanya contoh.":contoh?"Contoh dari sidik jari buatan komputer, bukan jarimu. Kartumu disusun dari sepuluh pola ini. Gambarnya melambangkan jenis pola, bukan salinan sidik jari.":"Pola garis yang terbaca dari foto jarimu. Fotonya sudah dihapus. Kartumu disusun dari sepuluh pola ini. Gambarnya melambangkan jenis pola, bukan salinan sidik jari.";
- $("tangan2").innerHTML=!ada?"":["kanan","kiri"].map(t=>{const a=p.filter(j=>j.tangan===t);if(t==="kanan")a.reverse();return`<h3>Tangan ${t}</h3><div class="tgn">${a.map(j=>`<div style="--t:${TINGGI[j.no]}">${svgPola(j.pola?.jenis,!kiri(j))}<b>${besar(j.pendek)}</b>${!j.ada?"Belum":j.pola?.jenis?besar(j.pola.jenis)+(j.pola.oleh==="pengguna"?" *":""):"Belum terbaca"}</div>`).join("")}</div>`}).join("")+(p.some(j=>j.pola?.oleh==="pengguna")?'<p class="kecil">* kamu cocokkan sendiri</p>':"");
+ $("tangan2").innerHTML=!ada?"":["kanan","kiri"].map(t=>{const a=p.filter(j=>j.tangan===t);if(t==="kanan")a.reverse();return`<h3>Tangan ${t}</h3><div class="tgn">${a.map(j=>`<div style="--t:${TINGGI[j.no]}">${svgPola(j.pola?.jenis,!kiri(j))}<b>${besar(j.pendek)}</b>${!j.ada?"Belum":j.pola?.jenis?besar(j.pola.jenis)+(j.pola.oleh!=="hp"?" *":""):"Belum terbaca"}</div>`).join("")}</div>`}).join("")+(p.some(j=>j.pola?.jenis&&j.pola.oleh!=="hp")?'<p class="kecil">* tebakan HP atau pilihanmu sendiri</p>':"");
  $("jumlah").innerHTML=Object.keys(POLA_KET).filter(j=>n[j]).map(j=>`<li><strong>${n[j]}</strong><span><b>${besar(j)}</b>${POLA_KET[j]}</span></li>`).join("");$("jumlah").hidden=!ada}
 
 // ---- sampul untuk dibagikan ----
