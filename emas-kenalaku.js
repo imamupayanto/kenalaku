@@ -695,13 +695,13 @@ $("tutup").onclick=()=>{$("kartu").hidden=true;$("bagikan").focus()};document.ad
 
 // ---- tombol ----
 $("pilihPola").innerHTML=[["busur","Busur, seperti bukit"],["sangkutan","Sangkutan, berbelok balik"],["lingkaran","Lingkaran, berputar"]].map(([j,k])=>`<button data-p="${j}">${svgPola(j)}${k}</button>`).join("")+'<button class="b3" data-p="">Tidak tahu, lewati</button>';
-$("mulai").onclick=async()=>{await Foto.siap;await Foto.hapus();s=kosong();$("setuju").checked=false;$("darah").value=$("kelamin").value="";$("salah").textContent="";buka("izin")};
+$("mulai").onclick=async()=>{await Foto.siap;await Foto.hapus();s=kosong();$("lanjutkan").hidden=true;$("setuju").checked=false;$("darah").value=$("kelamin").value="";$("salah").textContent="";buka("izin")};
 $("lanjutkan").onclick=()=>s.jawab.length>=BANYAK?buka("laporan",true):s.jawab.length?buka("tes",true):buka("daftar");
 $("izinMundur").onclick=()=>buka("awal");for(const i of["darah","kelamin"])$(i).onchange=()=>{s[i]=$(i).value;simpan()};$("setuju").onchange=()=>$("salah").textContent="";
 $("mulaiFoto").onclick=()=>{if(!$("setuju").checked){$("salah").textContent="Centang persetujuannya dulu, ya.";$("setuju").focus();return}Foto.mulai()};
 $("keKuis").onclick=()=>buka(s.jawab.length>=BANYAK?"nama":s.jawab.length?"tes":"petunjuk",true);
 $("konsul").onclick=()=>{if(!NOMOR_AHLI)$("contohPesan").hidden=false};$("konsul").onkeydown=e=>{if(!NOMOR_AHLI&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.target.click()}};
-$("ulang").onclick=async()=>{if(!yakin){yakin=true;$("ulang").textContent="Ketuk lagi untuk menghapus foto dan laporan ini";return}await Foto.hapus();s=kosong();buka("awal")};
+$("ulang").onclick=async()=>{if(!yakin){yakin=true;$("ulang").textContent="Ketuk lagi untuk menghapus foto dan laporan ini";return}await Foto.hapus();s=kosong();$("lanjutkan").hidden=true;buka("awal")};
 Foto.siap.then(()=>{$("mulai").disabled=false;$("mulai").textContent="Mulai";$("muat").hidden=true;$("lanjutkan").hidden=!(Foto.pola().some(j=>j.ada)||s.jawab.length);if(s.layar==="daftar")Foto.daftar();buka(s.layar)});
 }
 
