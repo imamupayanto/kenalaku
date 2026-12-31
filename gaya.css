@@ -15,6 +15,7 @@ section{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .pendek{padding:14px 18px 52px}.bulat{width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#2b1233;font-size:22px;font-weight:800;line-height:1;flex:none}
 #tigaPola{display:flex;justify-content:center;gap:16px;margin-top:4px}#tigaPola svg{display:block;width:84px}#tigaPola svg:nth-child(2){margin-top:18px}
 .usia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.muat{grid-column:1/-1;min-height:158px}.muat a{color:inherit;font-weight:600}
 .usia button{min-height:74px;border:0;border-radius:22px;padding:12px 14px;text-align:left;font-weight:800;font-size:18px;line-height:1.2;color:#2b1233}
 .usia small{display:block;font-size:14px;font-weight:400;margin-top:3px}
 .usia [data-u=anak]{background:#f7c948}.usia [data-u=remaja]{background:#8fd6c4}.usia [data-u=dewasa]{background:#ff9d76}.usia [data-u=lansia]{background:#beb8f5}
