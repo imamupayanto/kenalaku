@@ -103,7 +103,7 @@ const cocokKah=s=>!s||s.sama===null?null:s.luas>=.3?'sama':s.luas>=.15?'ragu':'b
 function tampil(c,h,v,ket,sama){const no=scan.length+1,el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!==undefined)e.textContent=x;return e},a=el('article'),dua=el('div','dua'),f=el('canvas'),g=el('canvas'),ck=cocokKah(sama),ketSama=ck==='sama'?`, cocok dengan scan 1 di ${persen(sama.luas)} bagian`:ck?`, ${ck==='ragu'?'belum pasti cocok':'belum cocok'} dengan scan 1`:'';
   f.width=540;f.height=720;f.setAttribute('role','img');g.setAttribute('role','img');f.setAttribute('aria-label','Foto jari');g.setAttribute('aria-label','Garis yang terbaca');lukisFoto(f,c.f);Alir.lukis(g,h);
   a.append(el('h2','',`Scan ${no}${ketSama}`));for(const[j,k,x]of[['Foto',c.nama[0].toUpperCase()+c.nama.slice(1),f],['Garis terbaca',`Pusat ${persen(v.inti)}, seluruh jari ${persen(v.luas)}`,g]]){const s=el('section');s.append(el('p','',j),el('p','redup',k),x);dua.append(s)}
-  a.append(dua,el('p','',`Pola: ${namaPola(v)}.`),el('p','redup',`${ket.contoh?'Contoh buatan komputer.':ket.berkas?`${ket.foto[0].toUpperCase()+ket.foto.slice(1)}, lebar jari ${ket.px} piksel.`:`Kamera ${ket.info}, lebar jari ${ket.px} piksel, kilat ${ket.kilat}, ${ket.foto}.`} Tajam ${(ket.tajam||0).toFixed(1)}, lubang ${persen(v.lubang)}.${ket.lama?` Kumpul ${(ket.lama/1000).toFixed(1)} detik,`:''} olah ${(ket.olah/1000).toFixed(1)} detik.`));
+  a.append(dua,el('p','',`Pola: ${namaPola(v)}.`),el('p','redup',`${ket.contoh?'Contoh buatan komputer.':ket.berkas?`${ket.foto[0].toUpperCase()+ket.foto.slice(1)}, lebar jari ${ket.px} piksel.`:`Kamera ${ket.info}, lebar jari ${ket.px} piksel, kilat ${ket.kilat}, ${ket.foto}.`} Tajam ${(ket.tajam||0).toFixed(1)}, lubang ${persen(v.lubang)}.${ket.lama?` Kumpul ${(ket.lama/1000).toFixed(1)} detik.`:''} Olah ${(ket.olah/1000).toFixed(1)} detik.`));
   if(no===1)$('daftar').replaceChildren();$('daftar').prepend(a);scan.push({h,v,f,g,ket,nama:c.nama,ketSama});
   $('capHasil').textContent=ket.contoh?'Contoh buatan komputer, bukan jari asli':'Hasil scan';
   $('putusan').textContent=!v.lolos?'Belum lolos, pusat polanya belum terbaca':ck==='sama'?'Lolos, dan cocok dengan scan pertama':ck==='beda'?'Lolos, tapi belum cocok dengan scan pertama':ck==='ragu'?'Lolos, kecocokannya belum pasti':'Lolos, pusat polanya terbaca';
@@ -133,6 +133,8 @@ async function contoh(){mode='contoh';ke('olah');const nomor=++urut;tulis('ketOl
 // ---- tombol ----
 $('putar').onclick=()=>{if(!berkas)return;scan.pop();$('daftar').firstElementChild?.remove();dariBerkas(berkas.blob,(berkas.putar+1)%4)};
 for(const id of['kameraHp','kameraHp2','galeri'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(id!=='kameraHp2'){if(!$('setuju').checked){$('salah').textContent='Centang persetujuannya dulu, ya.';$('setuju').focus();return}scan=[]}$('salah').textContent='';mode='kamera';dariBerkas(f)};
+// persetujuan dulu, baru kamera HP terbuka
+for(const id of['kameraHp','galeri'])$(id).onclick=e=>{if(!$('setuju').checked){e.preventDefault();$('salah').textContent='Centang persetujuannya dulu, ya.';$('setuju').focus()}};
 const ulang=()=>mode==='contoh'?contoh():buka();
 $('mulai').onclick=()=>{if(!$('setuju').checked){$('salah').textContent='Centang persetujuannya dulu, ya.';$('setuju').focus();return}$('salah').textContent='';scan=[];mode='kamera';buka()};
 $('setuju').onchange=()=>$('salah').textContent='';
