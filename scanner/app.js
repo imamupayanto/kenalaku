@@ -57,7 +57,7 @@ async function cariFokus(p,ambil){const f=bisa.focusDistance,t=trek;
   try{for(const k of[1,1.25,1.6,2,2.6,3.4]){const j=m*k;if(j>f.max)break;await setel(j);await tidur(260);const r=await ambil();if(p!==putaran)return;if(r&&r.tajam>b.n*1.1)b={n:r.tajam,j}}if(b.j)await setel(b.j);else await atur()}catch{if(p===putaran)await atur()}}
 // foto diam memakai seluruh sensor, sering jauh lebih rinci daripada video; kalau HP tidak bisa, dilewati
 async function fotoPenuh(p){if(!window.ImageCapture||!trek)return{ket:'foto penuh tidak tersedia'};const v=$('video'),c=potong(),VL=Math.max(v.videoWidth,v.videoHeight);let bmp=null;
-  try{const ic=new ImageCapture(trek),k=await batas(ic.getPhotoCapabilities(),1500),mw=k.imageWidth?.max||0,mh=k.imageHeight?.max||0;if(Math.max(mw,mh)<VL*1.2)return{ket:`foto penuh tidak lebih besar (${mw}x${mh})`};
+  try{const ic=new ImageCapture(trek),k=await batas(ic.getPhotoCapabilities(),1500),mw=k.imageWidth?.max||0,mh=k.imageHeight?.max||0;if(!mw)return{ket:"foto penuh tidak tersedia"};if(Math.max(mw,mh)<VL*1.2)return{ket:`foto penuh tidak lebih besar (${mw}x${mh})`};
     const s=Math.min(1,4640/Math.max(mw,mh));let b;try{b=await batas(ic.takePhoto({imageWidth:Math.round(mw*s),imageHeight:Math.round(mh*s)}),5000)}catch(e){if(e.message==='lama')throw e;b=await batas(ic.takePhoto(),5000)}
     if(p!==putaran)return{};bmp=await createImageBitmap(b);const w=bmp.width,h=bmp.height,z=Math.max(w,h)/VL;if((w>h)!==(v.videoWidth>v.videoHeight))return{ket:'foto penuh arahnya berbeda'};const cw=Math.min(w,h*3/4,c.w*z),ch=cw*4/3;
     jx.imageSmoothingQuality='high';jx.drawImage(bmp,(w-cw)/2,(h-ch)/2,cw,ch,0,0,JW,JH);const f={d:jx.getImageData(0,0,JW,JH).data,w:JW,h:JH},m=Gerbang.nilai(kecilkan(f));
