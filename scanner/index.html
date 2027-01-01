@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Uji scanner jari</title>
+<meta name="description" content="Halaman uji: satu kali scan, dua hasil berdampingan.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070608"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../emas-huruf.css"><link rel="stylesheet" href="gaya.css?v=038dc7fc">
+<script defer src="foto-inti.js?v=038dc7fc"></script><script defer src="garis.js?v=038dc7fc"></script><script defer src="pola.js?v=038dc7fc"></script><script defer src="gabung.js?v=038dc7fc"></script><script defer src="app.js?v=038dc7fc"></script>
+</head><body>
+<main id="awal" class="layar">
+  <p class="merek">KenalAku, halaman uji</p>
+  <h1>Scan satu jari, bandingkan dua hasil</h1>
+  <ol><li>Dekatkan ujung jari sampai memenuhi oval.</li><li>Tahan diam dua detik saat merekam.</li><li>Lihat cara lama dan cara baru berdampingan.</li></ol>
+  <p class="redup">Rekaman tidak dikirim ke mana pun dan hilang saat halaman ditutup.</p>
+  <label class="cek"><input type="checkbox" id="setuju"><span>Ini jari saya, atau jari anak saya dan saya mengizinkannya.</span></label>
+  <p class="awas" id="salah" role="alert"></p>
+  <button class="b" id="mulai">Mulai scan</button>
+  <button class="b3" id="contoh">Lihat contoh buatan komputer</button>
+</main>
+<main id="kamera" class="layar tengah" hidden>
+  <div class="bingkai" id="bingkai"><video id="video" playsinline muted autoplay></video>
+    <svg viewBox="0 0 360 480" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H360V480H0ZM180 58A130 182 0 1 0 180 422A130 182 0 1 0 180 58Z"/><ellipse cx="180" cy="240" rx="130" ry="182"/><ellipse id="cincin" cx="180" cy="240" rx="130" ry="182" pathLength="100"/></svg></div>
+  <p id="arahan" role="status">Membuka kamera…</p>
+  <div class="tombol"><button class="t" id="kilat" aria-pressed="true">Kilat</button><button class="rana" id="rana" aria-label="Mulai merekam sekarang"></button><button class="t" id="zoom">Zoom 3x</button></div>
+  <p class="redup" id="alat"></p>
+  <button class="b3" id="batal">Kembali</button>
+</main>
+<main id="tanpa" class="layar" hidden><h1>Kamera belum bisa dibuka</h1><p class="awas" id="sebab"></p><p>Buka halaman ini di Chrome, lalu izinkan kamera.</p><button class="b" id="cobaLagi">Coba lagi</button><button class="b3" id="contoh2">Lihat contoh buatan komputer</button></main>
+<main id="olah" class="layar tengah" hidden><div class="bilah"><i id="maju"></i></div><p id="ketOlah" role="status">Menggabungkan rekaman…</p></main>
+<main id="hasil" class="layar" hidden>
+  <p class="merek" id="capHasil"></p>
+  <h1 id="putusan" tabindex="-1"></h1>
+  <p id="ketPutusan"></p>
+  <div class="dua">
+    <section><h2>Cara lama</h2><p class="redup">Satu foto</p><p class="angka" id="aLama"></p><canvas id="gLama" width="480" height="640" role="img" aria-label="Garis hitam putih cara lama"></canvas><canvas id="fLama" width="480" height="640" role="img" aria-label="Foto cara lama"></canvas></section>
+    <section><h2>Cara baru</h2><p class="redup" id="kBaru"></p><p class="angka" id="aBaru"></p><canvas id="gBaru" width="480" height="640" role="img" aria-label="Garis hitam putih cara baru"></canvas><canvas id="fBaru" width="480" height="640" role="img" aria-label="Foto cara baru"></canvas></section>
+  </div>
+  <p class="redup">Angka = bagian jari yang garisnya terbaca HP. Cocokkan juga dengan matamu. Bagian kosong memang tidak terbaca, tidak ada garis tambahan.</p>
+  <button class="b" id="lagi">Scan lagi</button>
+  <button class="b2" id="bagi">Bagikan perbandingan</button>
+  <button class="b2" id="simpan">Simpan gambar</button>
+  <p class="redup" id="ketBagi">Gambarnya memuat sidik jari ini, jadi kirim hanya ke orang yang kamu percaya.</p>
+  <p class="redup" id="rinci"></p>
+</main>
+<p id="pesan" role="status" hidden></p>
+</body></html>
