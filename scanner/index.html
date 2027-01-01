@@ -4,17 +4,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070608"><meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../emas-huruf.css"><link rel="stylesheet" href="gaya.css?v=21abd987">
-<script defer src="kamera-tiruan.js?v=21abd987"></script><script defer src="foto-inti.js?v=21abd987"></script><script defer src="garis.js?v=21abd987"></script><script defer src="pola.js?v=21abd987"></script><script defer src="gabung.js?v=21abd987"></script><script defer src="gerbang.js?v=21abd987"></script><script defer src="cocok.js?v=21abd987"></script><script defer src="app.js?v=21abd987"></script>
+<link rel="stylesheet" href="../emas-huruf.css"><link rel="stylesheet" href="gaya.css?v=694ba88d">
+<script defer src="kamera-tiruan.js?v=694ba88d"></script><script defer src="foto-inti.js?v=694ba88d"></script><script defer src="alir.js?v=694ba88d"></script><script defer src="gabung.js?v=694ba88d"></script><script defer src="gerbang.js?v=694ba88d"></script><script defer src="cocok.js?v=694ba88d"></script><script defer src="app.js?v=694ba88d"></script>
 </head><body>
 <main id="awal" class="layar">
-  <p class="merek">KenalAku, halaman uji versi 2</p>
+  <p class="merek">KenalAku, halaman uji versi 3</p>
   <h1>Scan satu jari sampai benar-benar jelas</h1>
-  <ol><li>Ikuti petunjuk di layar. Gambar yang buram, gelap, atau silau ditolak.</li><li>Tahan sampai lingkaran emas penuh.</li><li>Scan jari yang sama dua atau tiga kali untuk melihat hasilnya konsisten atau tidak.</li></ol>
+  <ol><li>Ikuti petunjuk di layar. Gambar yang buram, gelap, atau silau ditolak.</li><li>Tahan sampai lingkaran emas penuh. Ujung jari harus kelihatan.</li><li>Scan jari yang sama dua atau tiga kali untuk melihat hasilnya konsisten atau tidak.</li></ol>
   <p class="redup">Gambar tidak dikirim ke mana pun dan hilang saat halaman ditutup.</p>
   <label class="cek"><input type="checkbox" id="setuju"><span>Ini jari saya, atau jari anak saya dan saya mengizinkannya.</span></label>
   <p class="awas" id="salah" role="alert"></p>
-  <button class="b" id="mulai">Mulai scan</button>
+  <button class="b" id="mulai">Scan lewat halaman ini</button>
+  <label class="b2 pilih"><span>Foto pakai kamera HP</span><input type="file" accept="image/*" capture="environment" id="kameraHp"></label>
+  <label class="b3 pilih"><span>Pilih foto dari galeri</span><input type="file" accept="image/*" id="galeri"></label>
   <button class="b3" id="contoh">Lihat contoh buatan komputer</button>
 </main>
 <main id="kamera" class="layar tengah" hidden>
@@ -31,7 +33,7 @@
 <main id="tolak" class="layar" hidden>
   <h1 id="judulTolak" tabindex="-1">Belum cukup jelas, jadi ditolak</h1>
   <p id="saran"></p>
-  <canvas id="fTolak" width="480" height="640" role="img" aria-label="Gambar terbaik yang ditolak" hidden></canvas>
+  <canvas id="fTolak" width="540" height="720" role="img" aria-label="Gambar terbaik yang ditolak" hidden></canvas>
   <button class="b" id="ulangTolak">Coba lagi</button>
   <button class="b3" id="awalTolak">Kembali</button>
   <p class="redup" id="rinciTolak"></p>
@@ -41,8 +43,10 @@
   <h1 id="putusan" tabindex="-1"></h1>
   <p id="ketPutusan"></p>
   <div id="daftar"></div>
-  <p class="redup">Persen di atas gambar = bagian jari yang garisnya terbaca. Bagian kosong memang tidak terbaca, tidak ada garis tambahan.</p>
+  <p class="redup"><b class="hit">Hitam</b> = terbaca jelas. <b class="jin">Jingga</b> = samar, arahnya mengikuti garis di sekitarnya. Kosong = tidak terbaca, tidak kuisi.</p>
   <button class="b" id="lagi">Scan jari ini lagi</button>
+  <label class="b2 pilih"><span>Foto pakai kamera HP</span><input type="file" accept="image/*" capture="environment" id="kameraHp2"></label>
+  <button class="b2" id="putar" hidden>Putar foto</button>
   <button class="b2" id="bagi">Bagikan perbandingan</button>
   <button class="b2" id="simpan">Simpan gambar</button>
   <button class="b3" id="ganti">Ganti jari</button>
