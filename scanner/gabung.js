@@ -25,8 +25,8 @@ function siapkan(g){
   return{p,s,nilai:t/n}}
 // geser besar: cari di gambar setengah ukuran, lalu perhalus
 function setengah(p){const w=W/2,h=H/2,o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=2*y*W+2*x;o[y*w+x]=(p[i]+p[i+1]+p[i+W]+p[i+W+1])/4}return o}
-function geser(a,b,S=22){const w=W/2,h=H/2;let m={k:-9,x:0,y:0};const cek=(dx,dy,L)=>{let t=0,A=0,B=0;for(let y=34;y<h-34;y+=L)for(let x=28+(y/L&1);x<w-28;x+=L){const u=a[y*w+x],Y=y+dy,X=x+dx;if(X<0||Y<0||X>=w||Y>=h)continue;const v=b[Y*w+X];t+=u*v;A+=u*u;B+=v*v}const k=t/Math.sqrt(A*B+1e-6);if(k>m.k)m={k,x:dx,y:dy}};
-  for(let dy=-S;dy<=S;dy++)for(let dx=-S;dx<=S;dx++)cek(dx,dy,5);const c=m;m={k:-9,x:c.x,y:c.y};for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)cek(c.x+dx,c.y+dy,2);return{k:m.k,x:m.x*2,y:m.y*2}}
+function geser(a,b,S=22,L0=5){const w=W/2,h=H/2;let m={k:-9,x:0,y:0};const cek=(dx,dy,L)=>{let t=0,A=0,B=0;for(let y=34;y<h-34;y+=L)for(let x=28+(y/L&1);x<w-28;x+=L){const u=a[y*w+x],Y=y+dy,X=x+dx;if(X<0||Y<0||X>=w||Y>=h)continue;const v=b[Y*w+X];t+=u*v;A+=u*u;B+=v*v}const k=t/Math.sqrt(A*B+1e-6);if(k>m.k)m={k,x:dx,y:dy}};
+  for(let dy=-S;dy<=S;dy++)for(let dx=-S;dx<=S;dx++)cek(dx,dy,L0);const c=m;m={k:-9,x:c.x,y:c.y};for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)cek(c.x+dx,c.y+dy,2);return{k:m.k,x:m.x*2,y:m.y*2}}
 // bidang geser di kisi nx x ny, dibaca lurus antartitik
 const bidang=(nx,ny,x=0,y=0)=>({nx,ny,u:new Float32Array(nx*ny).fill(x),v:new Float32Array(nx*ny).fill(y),k:new Float32Array(nx*ny)});
 const lebar=(f,a)=>{const o=new Float32Array(N),sx=(f.nx-1)/(W-1),sy=(f.ny-1)/(H-1);for(let y=0;y<H;y++){const Y=Math.min(f.ny-1.001,y*sy),b=Y|0,v=Y-b;for(let x=0;x<W;x++){const X=Math.min(f.nx-1.001,x*sx),c=X|0,u=X-c,q=b*f.nx+c;o[y*W+x]=(a[q]*(1-u)+a[q+1]*u)*(1-v)+(a[q+f.nx]*(1-u)+a[q+f.nx+1]*u)*v}}return o};
@@ -69,5 +69,5 @@ async function gabung(bingkai,{maks=12,jeda=async()=>{},kabar=()=>{},luas=null}=
   // kalau gabungan malah lebih sedikit garis terbacanya daripada bingkai tertajam, pakai bingkai itu saja
   let d=o,sendiri=false;if(luas&&luas(o)<luas(acuan.d)-.01){d=acuan.d;sendiri=true}
   return{d,sendiri,w,h,acuan:acuan.i,dipakai:ikut.length,direkam:bingkai.length,mirip:ikut.length>1?ikut.slice(1).reduce((a,b)=>a+b.mirip,0)/(ikut.length-1):0,nilai:B.map(b=>b.nilai),bidang:ikut.map(b=>({i:b.i,f:b.f}))}}
-return{W,H,gabung,abu,siapkan}})();
+return{W,H,gabung,abu,siapkan,setengah,geser,bidang,lebar,tarik,lentur}})();
 if(typeof module!=="undefined")module.exports=Gabung;
