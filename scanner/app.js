@@ -20,7 +20,7 @@ async function atur(titik){if(!trek)return;const z=Inti.aturZoom(S.zoom,bisa.zoo
   try{if(Object.keys(s).length)await pasang(s)}catch{const{pointsOfInterest,...aman}=s;try{await pasang(aman)}catch{if(s.zoom)try{await pasang(s.torch===undefined?{zoom:s.zoom}:{zoom:s.zoom,torch:s.torch})}catch{digital=S.zoom;if(s.torch!==undefined)await pasang({torch:s.torch}).catch(()=>{})}}}
   $('video').style.transform=digital>1?`scale(${digital})`:'';const k=adaKilat(bisa),n=trek?.getSettings?.()||{};
   $('kilat').hidden=!k;$('kilat').setAttribute('aria-pressed',S.kilat);$('kilat').textContent=S.kilat?'Kilat nyala':'Kilat mati';$('zoom').textContent=`Zoom ${S.zoom}x`;
-  $('alat').textContent=!k?'Kilat tidak bisa dinyalakan dari browser ini. Cari tempat terang, atau sorot dengan senter lain.':S.kilat&&n.torch===false?'Kilat belum menyala. Ketuk tombol Kilat dua kali.':'Garis tidak kunjung tajam? Ketuk ujung jari di layar.'}
+  $('alat').textContent=!k?'Kilat tidak bisa dinyalakan dari browser ini. Cari tempat terang, atau sorot dengan senter lain.':S.kilat&&n.torch===false?'Kilat belum menyala. Ketuk tombol Kilat dua kali.':'Belum tajam? Ketuk ujung jari di layar. Tombol emas untuk merekam sendiri.'}
 async function buka(){
   if(!navigator.mediaDevices?.getUserMedia)return gagal('Browser ini tidak bisa membuka kamera di dalam halaman.');
   ke('kamera');tulis('arahan','Membuka kamera…');$('alat').textContent='';cincin(0);const p=++putaran;
@@ -35,7 +35,7 @@ const potong=()=>{const v=$('video');return Inti.potong(v.videoWidth,v.videoHeig
 
 // ---- arahan sebelum merekam ----
 let lalu=null;const gerak=d=>{const n=[];for(let y=120;y<360;y+=12)for(let x=90;x<270;x+=12)n.push(d[(y*360+x)*4+1]);const g=lalu?n.reduce((a,x,i)=>a+Math.abs(x-lalu[i]),0)/n.length:99;lalu=n;return g};
-async function pantau(p){let tahan=0;lalu=null;
+async function pantau(p){let tahan=0,sejak=0;lalu=null;
   while(p===putaran&&!sibuk){const v=$('video');
     if(v.videoWidth){const c=potong();kx.drawImage(v,c.x,c.y,c.w,c.h,0,0,360,480);const d=kx.getImageData(0,0,360,480).data,m=Inti.nilai(d,360,480),g=gerak(d),ada=m.kulit>.5;let kata,siap=false;
       if(m.status==='gelap')kata=$('kilat').hidden||S.kilat?'Terlalu gelap. Cari tempat terang.':'Terlalu gelap. Nyalakan kilat.';
@@ -45,7 +45,8 @@ async function pantau(p){let tahan=0;lalu=null;
       else if(m.garis<12)kata='Belum tajam. Maju mundurkan HP pelan-pelan.';
       else if(g>26)kata='Tahan diam';
       else{siap=true;kata='Bagus, tahan diam'}
-      tahan=siap?tahan+1:0;tulis('arahan',kata);cincin(ada?Math.min(100,m.garis*1.8):0);if(tahan>=4)return rekam(p)}
+      tahan=siap?tahan+1:0;// kamera lemah: garis bisa belum tampak di satu gambar padahal tampak setelah digabung, jadi sesudah lima detik tetap direkam
+      if(ada&&m.status!=='gelap'&&m.status!=='silau')sejak||=performance.now();else sejak=0;tulis('arahan',kata);cincin(ada?Math.min(100,m.garis*1.8):0);if(tahan>=4||sejak&&performance.now()-sejak>5000)return rekam(p)}
     await tidur(180)}}
 
 // ---- rekam sekitar dua detik ----
